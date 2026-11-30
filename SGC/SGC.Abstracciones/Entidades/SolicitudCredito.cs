@@ -16,6 +16,15 @@ public class SolicitudCredito
     public DateTime FechaRegistro { get; set; } = DateTime.UtcNow;
     public int UsuarioRegistroId { get; set; }
     public ICollection<DocumentoSolicitudCredito> Documentos { get; set; } = new List<DocumentoSolicitudCredito>();
+
+    // --- Seguimiento de gestiones (módulo de Persona 4) ---
+    public Cliente? Cliente { get; set; }
+    /// <summary>Control de concurrencia (rowversion de SQL Server).</summary>
+    public byte[] Version { get; set; } = Array.Empty<byte>();
+    public DateTime FechaActualizacion { get; set; } = DateTime.UtcNow;
+    public ICollection<MovimientoCredito> Movimientos { get; set; } = new List<MovimientoCredito>();
+    /// <summary>Documentos que el analista adjunta durante el seguimiento (guardados en la base de datos).</summary>
+    public ICollection<DocumentoCredito> DocumentosAdjuntos { get; set; } = new List<DocumentoCredito>();
 }
 
 public class DocumentoSolicitudCredito

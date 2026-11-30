@@ -66,6 +66,19 @@ public class SolicitudCreditoService : ISolicitudCreditoService
             Estado = EstadosSolicitudCredito.Registrado,
             FechaRegistro = DateTime.UtcNow,
             UsuarioRegistroId = usuarioActualId,
+            // Primer registro del tracking: queda el movimiento "Crear" en el historial de la gestión.
+            Movimientos = new List<MovimientoCredito>
+            {
+                new()
+                {
+                    UsuarioId = usuarioActualId,
+                    Accion = "Crear",
+                    EstadoAnterior = null,
+                    EstadoNuevo = EstadosSolicitudCredito.Registrado,
+                    Comentario = "Solicitud registrada",
+                    Fecha = DateTime.UtcNow
+                }
+            },
             Documentos = dto.Documentos.Select(d => new DocumentoSolicitudCredito
             {
                 NombreOriginal = d.NombreOriginal,

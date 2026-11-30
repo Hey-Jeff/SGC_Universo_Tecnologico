@@ -15,7 +15,7 @@ public class SeguimientoRepositorio(SgcDbContext db) : ISeguimientoRepositorio
     public async Task<IReadOnlyList<CreditoFila>> ListarAsync(string[] estados, bool todos) =>
         await Consulta(estados, todos).OrderByDescending(s => s.Id)
             .Select(s => new CreditoFila(s.Id, s.Cliente.Identificacion, s.Cliente.NombreCompleto,
-                s.Monto, s.Estado, s.FechaCreacion)).ToListAsync();
+                s.Monto, s.Estado, s.FechaRegistro)).ToListAsync();
 
     public async Task<CreditoDetalle?> ObtenerAsync(int id, string[] estados, bool todos)
     {
@@ -24,8 +24,8 @@ public class SeguimientoRepositorio(SgcDbContext db) : ISeguimientoRepositorio
             .Select(x => new
             {
                 x.Id, x.Cliente.Identificacion, Cliente = x.Cliente.NombreCompleto,
-                x.Monto, x.Estado, x.FechaCreacion, x.Comentario, x.Version,
-                Documentos = x.Documentos.OrderBy(d => d.Id)
+                x.Monto, x.Estado, x.FechaRegistro, x.Comentarios, x.Version,
+                Documentos = x.DocumentosAdjuntos.OrderBy(d => d.Id)
                     .Select(d => new DocumentoFila(d.Id, d.Nombre, d.Fecha)).ToList(),
                 Historial = x.Movimientos.OrderBy(m => m.Id)
                     .Select(m => new MovimientoFila(m.Id, m.Accion, m.Usuario.Nombre,
@@ -34,7 +34,7 @@ public class SeguimientoRepositorio(SgcDbContext db) : ISeguimientoRepositorio
 
         if (s is null) return null;
         return new CreditoDetalle(new CreditoFila(s.Id, s.Identificacion, s.Cliente, s.Monto,
-            s.Estado, s.FechaCreacion), s.Comentario, Convert.ToBase64String(s.Version),
+            s.Estado, s.FechaRegistro), s.Comentarios, Convert.ToBase64String(s.Version),
             s.Documentos, s.Historial);
     }
 

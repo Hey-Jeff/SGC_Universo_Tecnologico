@@ -40,6 +40,13 @@
                             </li>
                         }
 
+                        @if (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Analista) || User.IsInRole(Roles.Gestor))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Seguimiento" asp-action="Index">Seguimiento de gestiones</a>
+                            </li>
+                        }
+
                         @if (User.IsInRole(Roles.Administrador))
                         {
                             <li class="nav-item dropdown">

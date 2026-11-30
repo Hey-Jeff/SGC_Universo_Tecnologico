@@ -20,6 +20,9 @@ public class SgcDbContext : DbContext
     public DbSet<SolicitudCredito> SolicitudesCredito => Set<SolicitudCredito>();
     public DbSet<DocumentoSolicitudCredito> DocumentosSolicitudCredito => Set<DocumentoSolicitudCredito>();
 
+    public DbSet<MovimientoCredito> MovimientosCredito => Set<MovimientoCredito>();
+    public DbSet<DocumentoCredito> DocumentosCredito => Set<DocumentoCredito>();
+
     // Los demás integrantes agregan aquí sus DbSet (Clientes, Equipos, Articulos...).
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -101,8 +104,34 @@ public class SgcDbContext : DbContext
             e.Property(s => s.Comentarios).HasMaxLength(1000);
             e.Property(s => s.Estado).IsRequired().HasMaxLength(30);
             e.HasIndex(s => new { s.ClienteId, s.Estado });
-            e.HasOne<Cliente>().WithMany().HasForeignKey(s => s.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            e.Property(s => s.Version).IsRowVersion();
+            e.HasOne(s => s.Cliente).WithMany().HasForeignKey(s => s.ClienteId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Usuario>().WithMany().HasForeignKey(s => s.UsuarioRegistroId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<MovimientoCredito>(e =>
+        {
+            e.ToTable("MovimientosCredito");
+            e.HasKey(m => m.Id);
+            e.Property(m => m.Accion).IsRequired().HasMaxLength(60);
+            e.Property(m => m.EstadoAnterior).HasMaxLength(30);
+            e.Property(m => m.EstadoNuevo).IsRequired().HasMaxLength(30);
+            e.Property(m => m.Comentario).IsRequired().HasMaxLength(500);
+            e.HasOne(m => m.Solicitud).WithMany(s => s.Movimientos)
+                .HasForeignKey(m => m.SolicitudCreditoId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(m => m.Usuario).WithMany()
+                .HasForeignKey(m => m.UsuarioId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DocumentoCredito>(e =>
+        {
+            e.ToTable("DocumentosCredito");
+            e.HasKey(d => d.Id);
+            e.Property(d => d.Nombre).IsRequired().HasMaxLength(255);
+            e.Property(d => d.Contenido).IsRequired();
+            e.HasOne(d => d.Solicitud).WithMany(s => s.DocumentosAdjuntos)
+                .HasForeignKey(d => d.SolicitudCreditoId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(d => d.UsuarioId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<DocumentoSolicitudCredito>(e =>

@@ -22,34 +22,6 @@ namespace SGC.AccesoADatos.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("SGC.Abstracciones.Entidades.DocumentoSolicitudCredito", b =>
-                {
-                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int").HasAnnotation("SqlServer:Identity", "1, 1");
-                    b.Property<DateTime>("FechaCarga").HasColumnType("datetime2");
-                    b.Property<string>("NombreAlmacenado").IsRequired().HasMaxLength(100).HasColumnType("nvarchar(100)");
-                    b.Property<string>("NombreOriginal").IsRequired().HasMaxLength(255).HasColumnType("nvarchar(255)");
-                    b.Property<string>("RutaRelativa").IsRequired().HasMaxLength(500).HasColumnType("nvarchar(500)");
-                    b.Property<int>("SolicitudCreditoId").HasColumnType("int");
-                    b.HasKey("Id");
-                    b.HasIndex("SolicitudCreditoId");
-                    b.ToTable("DocumentosSolicitudCredito", (string)null);
-                });
-
-            modelBuilder.Entity("SGC.Abstracciones.Entidades.SolicitudCredito", b =>
-                {
-                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int").HasAnnotation("SqlServer:Identity", "1, 1");
-                    b.Property<string>("Comentarios").IsRequired().HasMaxLength(1000).HasColumnType("nvarchar(1000)");
-                    b.Property<int>("ClienteId").HasColumnType("int");
-                    b.Property<string>("Estado").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
-                    b.Property<DateTime>("FechaRegistro").HasColumnType("datetime2");
-                    b.Property<decimal>("Monto").HasPrecision(18, 2).HasColumnType("decimal(18,2)");
-                    b.Property<int>("UsuarioRegistroId").HasColumnType("int");
-                    b.HasKey("Id");
-                    b.HasIndex("ClienteId", "Estado");
-                    b.HasIndex("UsuarioRegistroId");
-                    b.ToTable("SolicitudesCredito", (string)null);
-                });
-
             modelBuilder.Entity("SGC.Abstracciones.Entidades.BitacoraEvento", b =>
                 {
                     b.Property<int>("Id")
@@ -264,11 +236,43 @@ namespace SGC.AccesoADatos.Migrations
                     b.Property<string>("Estado").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
                     b.Property<DateTime>("FechaRegistro").HasColumnType("datetime2");
                     b.Property<decimal>("Monto").HasPrecision(18, 2).HasColumnType("decimal(18,2)");
+                    b.Property<DateTime>("FechaActualizacion").HasColumnType("datetime2");
                     b.Property<int>("UsuarioRegistroId").HasColumnType("int");
+                    b.Property<byte[]>("Version").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("rowversion");
                     b.HasKey("Id");
                     b.HasIndex("ClienteId", "Estado");
                     b.HasIndex("UsuarioRegistroId");
                     b.ToTable("SolicitudesCredito", (string)null);
+                });
+
+            modelBuilder.Entity("SGC.Abstracciones.Entidades.MovimientoCredito", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int").HasAnnotation("SqlServer:Identity", "1, 1");
+                    b.Property<string>("Accion").IsRequired().HasMaxLength(60).HasColumnType("nvarchar(60)");
+                    b.Property<string>("Comentario").IsRequired().HasMaxLength(500).HasColumnType("nvarchar(500)");
+                    b.Property<string>("EstadoAnterior").HasMaxLength(30).HasColumnType("nvarchar(30)");
+                    b.Property<string>("EstadoNuevo").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
+                    b.Property<DateTime>("Fecha").HasColumnType("datetime2");
+                    b.Property<int>("SolicitudCreditoId").HasColumnType("int");
+                    b.Property<int>("UsuarioId").HasColumnType("int");
+                    b.HasKey("Id");
+                    b.HasIndex("SolicitudCreditoId");
+                    b.HasIndex("UsuarioId");
+                    b.ToTable("MovimientosCredito", (string)null);
+                });
+
+            modelBuilder.Entity("SGC.Abstracciones.Entidades.DocumentoCredito", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int").HasAnnotation("SqlServer:Identity", "1, 1");
+                    b.Property<byte[]>("Contenido").IsRequired().HasColumnType("varbinary(max)");
+                    b.Property<DateTime>("Fecha").HasColumnType("datetime2");
+                    b.Property<string>("Nombre").IsRequired().HasMaxLength(255).HasColumnType("nvarchar(255)");
+                    b.Property<int>("SolicitudCreditoId").HasColumnType("int");
+                    b.Property<int>("UsuarioId").HasColumnType("int");
+                    b.HasKey("Id");
+                    b.HasIndex("SolicitudCreditoId");
+                    b.HasIndex("UsuarioId");
+                    b.ToTable("DocumentosCredito", (string)null);
                 });
 
             modelBuilder.Entity("SGC.Abstracciones.Entidades.DocumentoSolicitudCredito", b =>
@@ -280,8 +284,24 @@ namespace SGC.AccesoADatos.Migrations
 
             modelBuilder.Entity("SGC.Abstracciones.Entidades.SolicitudCredito", b =>
                 {
-                    b.HasOne("SGC.Abstracciones.Entidades.Cliente", null).WithMany().HasForeignKey("ClienteId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("SGC.Abstracciones.Entidades.Cliente", "Cliente").WithMany().HasForeignKey("ClienteId").OnDelete(DeleteBehavior.Restrict).IsRequired();
                     b.HasOne("SGC.Abstracciones.Entidades.Usuario", null).WithMany().HasForeignKey("UsuarioRegistroId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Cliente");
+                });
+
+            modelBuilder.Entity("SGC.Abstracciones.Entidades.MovimientoCredito", b =>
+                {
+                    b.HasOne("SGC.Abstracciones.Entidades.SolicitudCredito", "Solicitud").WithMany("Movimientos").HasForeignKey("SolicitudCreditoId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("SGC.Abstracciones.Entidades.Usuario", "Usuario").WithMany().HasForeignKey("UsuarioId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Solicitud");
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SGC.Abstracciones.Entidades.DocumentoCredito", b =>
+                {
+                    b.HasOne("SGC.Abstracciones.Entidades.SolicitudCredito", "Solicitud").WithMany("DocumentosAdjuntos").HasForeignKey("SolicitudCreditoId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("SGC.Abstracciones.Entidades.Usuario", null).WithMany().HasForeignKey("UsuarioId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Solicitud");
                 });
 
             modelBuilder.Entity("SGC.Abstracciones.Entidades.BitacoraEvento", b =>
@@ -327,6 +347,8 @@ namespace SGC.AccesoADatos.Migrations
             modelBuilder.Entity("SGC.Abstracciones.Entidades.SolicitudCredito", b =>
                 {
                     b.Navigation("Documentos");
+                    b.Navigation("DocumentosAdjuntos");
+                    b.Navigation("Movimientos");
                 });
 #pragma warning restore 612, 618
         }
