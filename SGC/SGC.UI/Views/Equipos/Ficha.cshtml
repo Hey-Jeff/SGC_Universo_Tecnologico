@@ -1,0 +1,97 @@
+@model SGC.Abstracciones.DTOs.EquipoFichaDto
+@{
+    var eq = Model.Equipo;
+    ViewData["Title"] = $"Ficha EQ-{eq.Id}";
+    var periodoFiltro = ViewBag.Periodo as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Ficha del equipo EQ-@eq.Id</h2>
+    <div>
+        @if (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Gestor))
+        {
+            <a asp-action="Editar" asp-route-id="@eq.Id" class="btn btn-warning btn-sm">Editar equipo</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Volver</a>
+    </div>
+</div>
+
+<div class="card card-body mb-4">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Cliente</dt>
+        <dd class="col-sm-9">@eq.ClienteIdentificacion — @eq.ClienteNombre</dd>
+        <dt class="col-sm-3">Marca / Modelo</dt>
+        <dd class="col-sm-9">@eq.Marca @eq.Modelo</dd>
+        <dt class="col-sm-3">Serie</dt>
+        <dd class="col-sm-9">@(eq.Serie ?? "Sin serial registrado")</dd>
+        <dt class="col-sm-3">Ubicación</dt>
+        <dd class="col-sm-9">@eq.Ubicacion</dd>
+        <dt class="col-sm-3">Estado / Modalidad</dt>
+        <dd class="col-sm-9">@eq.Estado · @(eq.EnAlquiler ? "En alquiler" : "Venta / Propio")</dd>
+    </dl>
+</div>
+
+<h3 class="h5">Lecturas mensuales del contador (HU-09)</h3>
+
+@if (eq.EnAlquiler && (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Gestor)))
+{
+    <form asp-action="RegistrarLectura" method="post" class="row g-2 align-items-end mb-3 bg-white p-3 border rounded">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="EquipoId" value="@eq.Id" />
+        <div class="col-md-3">
+            <label class="form-label">Período (YYYY-MM)</label>
+            <input type="month" name="Periodo" class="form-control" value="@DateTime.UtcNow.ToString("yyyy-MM")" required />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Valor del contador</label>
+            <input type="number" name="ValorContador" class="form-control" min="0" required />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Registrar lectura</button>
+        </div>
+    </form>
+}
+else if (!eq.EnAlquiler)
+{
+    <div class="alert alert-light border">Este equipo no está marcado en contrato de alquiler; las lecturas mensuales aplican solo a equipos alquilados.</div>
+}
+
+<form method="get" asp-action="Ficha" class="row g-2 mb-3">
+    <input type="hidden" name="id" value="@eq.Id" />
+    <div class="col-md-3">
+        <input type="month" name="periodo" value="@periodoFiltro" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Filtrar período</button>
+        <a asp-action="Ficha" asp-route-id="@eq.Id" class="btn btn-link btn-sm">Ver todas</a>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Período</th>
+            <th>Valor contador</th>
+            <th>Fecha registro</th>
+            <th>Registrado por</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Lecturas.Count == 0)
+        {
+            <tr><td colspan="4" class="text-center text-muted">No hay lecturas registradas para este filtro.</td></tr>
+        }
+        else
+        {
+            @foreach (var l in Model.Lecturas)
+            {
+                <tr>
+                    <td>@l.Periodo</td>
+                    <td>@l.ValorContador.ToString("N0")</td>
+                    <td>@l.FechaRegistro.ToString("g")</td>
+                    <td>@l.UsuarioNombre</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

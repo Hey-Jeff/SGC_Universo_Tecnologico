@@ -1,0 +1,65 @@
+@model SGC.Abstracciones.DTOs.EquipoEditarDto
+@{
+    ViewData["Title"] = "Editar equipo";
+}
+
+<h2>Editar equipo EQ-@Model.Id</h2>
+<hr />
+
+<form asp-action="Editar" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="ClienteId" class="form-label">Cliente</label>
+            <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select"></select>
+            <span asp-validation-for="ClienteId" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ModeloEquipoId" class="form-label">Modelo</label>
+            <select asp-for="ModeloEquipoId" asp-items="ViewBag.Modelos" class="form-select"></select>
+            <span asp-validation-for="ModeloEquipoId" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Serie" class="form-label">Número de serie</label>
+            <input asp-for="Serie" class="form-control" />
+            <span asp-validation-for="Serie" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Ubicacion" class="form-label">Ubicación física</label>
+            <input asp-for="Ubicacion" class="form-control" />
+            <span asp-validation-for="Ubicacion" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Estado" class="form-label">Estado</label>
+            <select asp-for="Estado" class="form-select">
+                <option value="Operativo">Operativo</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+                <option value="Inactivo">Inactivo</option>
+            </select>
+            <span asp-validation-for="Estado" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <div class="form-check">
+                <input asp-for="EnAlquiler" class="form-check-input" />
+                <label asp-for="EnAlquiler" class="form-check-label">Equipo bajo contrato de alquiler</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Actualizar</button>
+        <a asp-action="Ficha" asp-route-id="@Model.Id" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
