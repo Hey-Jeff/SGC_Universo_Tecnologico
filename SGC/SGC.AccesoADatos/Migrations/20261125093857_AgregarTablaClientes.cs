@@ -1,16 +1,16 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-#nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
+#pragma warning disable CA1814 
 
 namespace SGC.AccesoADatos.Migrations
 {
-    /// <inheritdoc />
+    
     public partial class AgregarTablaClientes : Migration
     {
-        /// <inheritdoc />
+        
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
@@ -156,7 +156,7 @@ namespace SGC.AccesoADatos.Migrations
                 unique: true);
         }
 
-        /// <inheritdoc />
+       
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(

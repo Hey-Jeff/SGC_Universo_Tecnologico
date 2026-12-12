@@ -1,0 +1,83 @@
+@model IReadOnlyList<SGC.Abstracciones.DTOs.CotizacionDto>
+@{
+    ViewData["Title"] = "Cotizaciones";
+    var estado = ViewBag.Estado as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Cotizaciones (HU-05)</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Operaciones" class="btn btn-outline-primary">Ventas y alquileres</a>
+        @if (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.ServicioCliente))
+        {
+            <a asp-action="CrearCotizacion" class="btn btn-primary">Nueva cotización</a>
+        }
+    </div>
+</div>
+
+<form method="get" asp-action="Cotizaciones" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="estado" class="form-select">
+            <option value="">Todos los estados</option>
+            <option value="Borrador" selected="@(estado == "Borrador")">Borrador</option>
+            <option value="Pendiente" selected="@(estado == "Pendiente")">Pendiente</option>
+            <option value="Aprobada" selected="@(estado == "Aprobada")">Aprobada</option>
+            <option value="Rechazada" selected="@(estado == "Rechazada")">Rechazada</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Filtrar</button>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Cliente / Prospecto</th>
+            <th>Fecha</th>
+            <th class="text-end">Subtotal</th>
+            <th class="text-end">Impuesto</th>
+            <th class="text-end">Total</th>
+            <th>Estado</th>
+            <th class="text-end">Cambiar estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-muted">No hay cotizaciones registradas.</td></tr>
+        }
+        else
+        {
+            foreach (var c in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">CTZ-@c.Id</td>
+                    <td>@c.Destinatario</td>
+                    <td>@c.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td class="text-end">₡@c.Subtotal.ToString("N2")</td>
+                    <td class="text-end">₡@c.Impuesto.ToString("N2")</td>
+                    <td class="text-end fw-bold">₡@c.Total.ToString("N2")</td>
+                    <td><span class="badge bg-info text-dark">@c.Estado</span></td>
+                    <td class="text-end">
+                        @if (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.ServicioCliente))
+                        {
+                            <form asp-action="CambiarEstadoCotizacion" method="post" class="d-inline-flex gap-1">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <select name="nuevoEstado" class="form-select form-select-sm">
+                                    <option value="Borrador" selected="@(c.Estado == "Borrador")">Borrador</option>
+                                    <option value="Pendiente" selected="@(c.Estado == "Pendiente")">Pendiente</option>
+                                    <option value="Aprobada" selected="@(c.Estado == "Aprobada")">Aprobada</option>
+                                    <option value="Rechazada" selected="@(c.Estado == "Rechazada")">Rechazada</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Aplicar</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

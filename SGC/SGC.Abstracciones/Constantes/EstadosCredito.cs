@@ -2,7 +2,7 @@ using SGC.Abstracciones.Entidades;
 
 namespace SGC.Abstracciones.Constantes;
 
-/// <summary>Estados de una gestión de crédito. Registrado y Devolución son los de Persona 3.</summary>
+/// Estados de una gestión de crédito. Registrado y Devolución
 public static class EstadosCredito
 {
     public const string Registrado = EstadosSolicitudCredito.Registrado;
@@ -10,7 +10,7 @@ public static class EstadosCredito
     public const string Enviado = "Enviado";
     public const string Aprobado = "Aprobado";
 
-    /// <summary>El analista trabaja las gestiones Registradas o en Devolución.</summary>
+    /// El analista trabaja las gestiones Registradas o en Devolución
     public static bool PendienteAnalisis(string estado) => estado == Registrado || estado == Devolucion;
 
     public static string Etiqueta(string estado) => estado switch

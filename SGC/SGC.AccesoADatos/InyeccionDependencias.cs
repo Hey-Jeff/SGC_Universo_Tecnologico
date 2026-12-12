@@ -19,13 +19,22 @@ public static class InyeccionDependencias
         services.AddScoped<ISolicitudCreditoRepositorio, SolicitudCreditoRepositorio>();
         services.AddScoped<ISeguimientoRepositorio, SeguimientoRepositorio>();
 
+        services.AddScoped<IEquipoRepositorio, EquipoRepositorio>();
+        services.AddScoped<ILecturaMensualRepositorio, LecturaMensualRepositorio>();
+        services.AddScoped<IArticuloRepositorio, ArticuloRepositorio>();
+        services.AddScoped<IMovimientoInventarioRepositorio, MovimientoInventarioRepositorio>();
+        services.AddScoped<ITransaccionSgc, TransaccionSgc>();
+        services.AddScoped<IComercialRepositorio, ComercialRepositorio>();
+        services.AddScoped<IServicioTecnicoRepositorio, ServicioTecnicoRepositorio>();
+
+        services.AddScoped<IModeloEquipoRepositorio, ModeloEquipoRepositorio>();
         return services;
     }
 
-    /// <summary>
+    /// 
     /// Crea o actualiza la base de datos. Usa migraciones si el equipo ya las generó;
     /// si no, crea el esquema directamente con EnsureCreated.
-    /// </summary>
+    /// 
     public static async Task InicializarBaseDeDatosAsync(this IServiceProvider provider)
     {
         using var scope = provider.CreateScope();

@@ -1,0 +1,105 @@
+@model IReadOnlyList<SGC.Abstracciones.DTOs.SolicitudServicioDto>
+@{
+    ViewData["Title"] = "Solicitudes técnicas";
+    var clientes = ViewBag.Clientes as IReadOnlyList<SGC.Abstracciones.DTOs.ClienteDto> ?? Array.Empty<SGC.Abstracciones.DTOs.ClienteDto>();
+    var equipos = ViewBag.Equipos as IReadOnlyList<SGC.Abstracciones.DTOs.EquipoDto> ?? Array.Empty<SGC.Abstracciones.DTOs.EquipoDto>();
+    var tecnicos = ViewBag.Tecnicos as IReadOnlyList<SGC.Abstracciones.DTOs.UsuarioDto> ?? Array.Empty<SGC.Abstracciones.DTOs.UsuarioDto>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Solicitudes técnicas </h2>
+    <a asp-action="Ordenes" class="btn btn-outline-primary">Ver órdenes de trabajo (HU-08)</a>
+</div>
+
+<form asp-action="CrearSolicitud" method="post" class="card card-body mb-4">
+    @Html.AntiForgeryToken()
+    <h3 class="h6 mb-3">Registrar nueva solicitud técnica</h3>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Cliente</label>
+            <select name="ClienteId" class="form-select" required>
+                <option value="">-- Seleccione --</option>
+                @foreach (var c in clientes.Where(x => x.Activo))
+                {
+                    <option value="@c.Id">@c.Identificacion - @c.NombreCompleto</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Equipo asociado</label>
+            <select name="EquipoId" class="form-select" required>
+                <option value="">-- Seleccione --</option>
+                @foreach (var e in equipos)
+                {
+                    <option value="@e.Id">EQ-@e.Id · @e.Modelo (@e.ClienteNombre)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Descripción del problema / falla</label>
+            <input type="text" name="DescripcionProblema" class="form-control" required />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Registrar</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Cliente</th>
+            <th>Equipo</th>
+            <th>Problema / Diagnóstico</th>
+            <th>Técnico</th>
+            <th>Estado</th>
+            <th class="text-end">Diagnóstico</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="7" class="text-center text-muted">No hay solicitudes técnicas.</td></tr>
+        }
+        else
+        {
+            foreach (var s in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">SOL-@s.Id</td>
+                    <td>@s.ClienteNombre</td>
+                    <td>@s.EquipoResumen</td>
+                    <td>
+                        <div>@s.DescripcionProblema</div>
+                        @if (!string.IsNullOrWhiteSpace(s.Diagnostico))
+                        {
+                            <div class="small text-primary"><strong>Diag:</strong> @s.Diagnostico</div>
+                        }
+                    </td>
+                    <td>@s.TecnicoNombre</td>
+                    <td><span class="badge bg-secondary">@s.Estado</span></td>
+                    <td class="text-end">
+                        @if (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Gestor))
+                        {
+                            <form asp-action="ActualizarDiagnostico" method="post" class="d-inline-flex gap-1">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <input type="text" name="diagnostico" value="@s.Diagnostico" placeholder="Diagnóstico..." class="form-control form-control-sm" required />
+                                <select name="tecnicoAsignadoId" class="form-select form-select-sm">
+                                    <option value="">Técnico...</option>
+                                    @foreach (var t in tecnicos.Where(x => x.Activo))
+                                    {
+                                        <option value="@t.Id">@t.Nombre</option>
+                                    }
+                                </select>
+                                <input type="hidden" name="estado" value="EnDiagnostico" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

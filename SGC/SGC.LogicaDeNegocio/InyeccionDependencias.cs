@@ -17,6 +17,12 @@ public static class InyeccionDependencias
         services.AddScoped<IClienteService, ClienteService>();
         services.AddScoped<ISolicitudCreditoService, SolicitudCreditoService>();
         services.AddScoped<ISeguimientoService, SeguimientoService>();
+        services.AddScoped<IEquipoService, EquipoService>();
+        services.AddScoped<IInventarioService, InventarioService>();
+        services.AddScoped<IComercialService, ComercialService>();
+        services.AddScoped<IServicioTecnicoService, ServicioTecnicoService>();
+
+        services.AddScoped<IModeloEquipoService, ModeloEquipoService>();
         return services;
     }
 }

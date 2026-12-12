@@ -1,0 +1,111 @@
+@model IReadOnlyList<SGC.Abstracciones.DTOs.OperacionComercialDto>
+@{
+    ViewData["Title"] = "Ventas y alquileres";
+    var clientes = ViewBag.Clientes as IReadOnlyList<SGC.Abstracciones.DTOs.ClienteDto> ?? Array.Empty<SGC.Abstracciones.DTOs.ClienteDto>();
+    var equipos = ViewBag.Equipos as IReadOnlyList<SGC.Abstracciones.DTOs.EquipoDto> ?? Array.Empty<SGC.Abstracciones.DTOs.EquipoDto>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Ventas directas y contratos de alquiler (HU-06)</h2>
+    <a asp-action="Cotizaciones" class="btn btn-outline-secondary">Ir a cotizaciones</a>
+</div>
+
+@if (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.ServicioCliente))
+{
+    <form asp-action="RegistrarOperacion" method="post" class="card card-body mb-4">
+        @Html.AntiForgeryToken()
+        <h3 class="h6 mb-3">Registrar nueva operación comercial</h3>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Tipo operación</label>
+                <select name="TipoOperacion" class="form-select">
+                    <option value="VentaDirecta">Venta Directa (4 meses mantenimiento)</option>
+                    <option value="ContratoAlquiler">Contrato de Alquiler</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Cliente</label>
+                <select name="ClienteId" class="form-select" required>
+                    <option value="">-- Seleccione --</option>
+                    @foreach (var c in clientes.Where(x => x.Activo))
+                    {
+                        <option value="@c.Id">@c.Identificacion - @c.NombreCompleto</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Equipo asociado</label>
+                <select name="EquipoId" class="form-select">
+                    <option value="">-- Opcional en venta / Obligatorio en alquiler --</option>
+                    @foreach (var e in equipos)
+                    {
+                        <option value="@e.Id">EQ-@e.Id · @e.Modelo (@(e.Serie ?? "S/N"))</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha operación</label>
+                <input type="date" name="FechaOperacion" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Monto total (₡)</label>
+                <input type="number" step="0.01" min="0" name="MontoTotal" class="form-control" required />
+            </div>
+            <div class="col-md-7">
+                <label class="form-label">Observaciones</label>
+                <input type="text" name="Observaciones" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Registrar</button>
+            </div>
+        </div>
+    </form>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Tipo</th>
+            <th>Cliente</th>
+            <th>Equipo</th>
+            <th>Fecha</th>
+            <th class="text-end">Monto</th>
+            <th>Cobertura mantenimiento</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="7" class="text-center text-muted">No hay ventas ni alquileres registrados.</td></tr>
+        }
+        else
+        {
+            foreach (var o in Model)
+            {
+                <tr>
+                    <td>OP-@o.Id</td>
+                    <td>
+                        <span class="badge @(o.TipoOperacion == "VentaDirecta" ? "bg-success" : "bg-primary")">
+                            @(o.TipoOperacion == "VentaDirecta" ? "Venta Directa" : "Alquiler")
+                        </span>
+                    </td>
+                    <td>@o.ClienteNombre</td>
+                    <td>@(o.EquipoResumen ?? "N/A")</td>
+                    <td>@o.FechaOperacion.ToString("dd/MM/yyyy")</td>
+                    <td class="text-end">₡@o.MontoTotal.ToString("N2")</td>
+                    <td>
+                        @if (o.FechaFinCoberturaMantenimiento.HasValue)
+                        {
+                            <span class="badge bg-info text-dark">Hasta @o.FechaFinCoberturaMantenimiento.Value.ToString("dd/MM/yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">-</span>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

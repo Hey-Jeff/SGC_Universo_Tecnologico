@@ -27,5 +27,5 @@ public record MovimientoFila(int Id, string Accion, string Usuario, string? Esta
     string EstadoNuevo, string Comentario, DateTime Fecha);
 public record CreditoDetalle(CreditoFila Datos, string Comentario, string Version,
     IReadOnlyList<DocumentoFila> Documentos, IReadOnlyList<MovimientoFila> Historial);
-/// <summary>Archivo recibido desde la UI, aún sin validar.</summary>
+
 public record DocumentoEntrada(string Nombre, byte[] Contenido);

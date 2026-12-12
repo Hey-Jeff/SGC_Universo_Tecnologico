@@ -1,0 +1,96 @@
+@model SGC.Abstracciones.DTOs.CotizacionCrearDto
+@{
+    ViewData["Title"] = "Nueva cotización";
+    var clientes = ViewBag.Clientes as IReadOnlyList<SGC.Abstracciones.DTOs.ClienteDto> ?? Array.Empty<SGC.Abstracciones.DTOs.ClienteDto>();
+    var articulos = ViewBag.Articulos as IReadOnlyList<SGC.Abstracciones.DTOs.ArticuloDto> ?? Array.Empty<SGC.Abstracciones.DTOs.ArticuloDto>();
+    var lineas = Model.Lineas.Count > 0 ? Model.Lineas : new List<CotizacionLineaCrearDto> { new() { Cantidad = 1 } };
+}
+
+<h2>Elaborar cotización</h2>
+<hr />
+
+<form asp-action="CrearCotizacion" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Cliente registrado (opcional si es prospecto)</label>
+            <select asp-for="ClienteId" class="form-select">
+                <option value="">-- Prospecto no registrado --</option>
+                @foreach (var c in clientes.Where(x => x.Activo))
+                {
+                    <option value="@c.Id">@c.Identificacion - @c.NombreCompleto</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="NombreProspecto" class="form-label">Nombre prospecto</label>
+            <input asp-for="NombreProspecto" class="form-control" placeholder="Si no es cliente registrado" />
+        </div>
+        <div class="col-md-2">
+            <label asp-for="PorcentajeImpuesto" class="form-label">IVA (%)</label>
+            <input asp-for="PorcentajeImpuesto" type="number" step="0.01" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label asp-for="EstadoInicial" class="form-label">Estado</label>
+            <select asp-for="EstadoInicial" class="form-select">
+                <option value="Borrador">Borrador</option>
+                <option value="Pendiente">Pendiente</option>
+            </select>
+        </div>
+    </div>
+
+    <h3 class="h6">Detalle de líneas</h3>
+    <table class="table table-bordered bg-white" id="tablaLineas">
+        <thead>
+            <tr>
+                <th>Artículo</th>
+                <th style="width:140px;">Cantidad</th>
+                <th style="width:180px;">Precio unitario (₡)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < lineas.Count; i++)
+            {
+            <tr>
+                <td>
+                    <select name="Lineas[@(i)].ArticuloId" class="form-select" required>
+                        <option value="">-- Seleccione artículo --</option>
+                        @foreach (var a in articulos)
+                        {
+                            <option value="@a.Id" selected="@(a.Id == lineas[i].ArticuloId)">@a.Codigo - @a.Descripcion (Base: ₡@a.Costo.ToString("N2"))</option>
+                        }
+                    </select>
+                </td>
+                <td><input type="number" name="Lineas[@(i)].Cantidad" value="@(lineas[i].Cantidad)" min="1" class="form-control" required /></td>
+                <td><input type="number" name="Lineas[@(i)].PrecioUnitario" step="0.01" min="0" value="@(lineas[i].PrecioUnitario.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" required /></td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-outline-secondary btn-sm mb-3" onclick="agregarLinea()">+ Agregar línea</button>
+
+    <div>
+        <button type="submit" class="btn btn-primary">Guardar cotización</button>
+        <a asp-action="Cotizaciones" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+    let idx = @lineas.Count;
+    function agregarLinea() {
+        const tbody = document.querySelector('#tablaLineas tbody');
+        const tr = tbody.rows[0].cloneNode(true);
+        tr.querySelectorAll('select, input').forEach(el => {
+            el.name = el.name.replace('[0]', `[${idx}]`);
+            if (el.tagName === 'INPUT') el.value = el.name.includes('Cantidad') ? '1' : '0';
+            else el.selectedIndex = 0;
+        });
+        tbody.appendChild(tr);
+        idx++;
+    }
+</script>
+}

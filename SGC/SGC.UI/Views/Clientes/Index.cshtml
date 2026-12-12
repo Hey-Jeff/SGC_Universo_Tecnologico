@@ -1,4 +1,4 @@
-﻿@model IReadOnlyList<SGC.Abstracciones.DTOs.ClienteDto>
+@model IReadOnlyList<SGC.Abstracciones.DTOs.ClienteDto>
 @{
     ViewData["Title"] = "Administración de clientes";
     var filtro = ViewBag.Filtro as string;
@@ -49,7 +49,7 @@
         }
         else
         {
-            @foreach (var cliente in Model)
+            foreach (var cliente in Model)
             {
                 <tr>
                     <td>@cliente.Identificacion</td>

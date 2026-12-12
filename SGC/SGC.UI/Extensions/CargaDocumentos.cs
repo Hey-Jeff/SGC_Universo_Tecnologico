@@ -2,7 +2,7 @@ using SGC.Abstracciones.DTOs;
 
 namespace SGC.UI.Extensions;
 
-/// <summary>Convierte los IFormFile recibidos en DocumentoEntrada. La validación de negocio la hace el servicio.</summary>
+/// Convierte los IFormFile recibidos en DocumentoEntrada. La validación de negocio la hace el servicio.
 public static class CargaDocumentos
 {
     private const int MaxArchivos = 5;

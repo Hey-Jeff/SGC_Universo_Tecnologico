@@ -4,7 +4,7 @@ namespace SGC.UI.Extensions;
 
 public static class ClaimsPrincipalExtensions
 {
-    /// <summary>Id del usuario autenticado (0 si no hay sesión). Úselo para registrar quién hizo cada acción.</summary>
+    /// Id del usuario autenticado (0 si no hay sesión). Úselo para registrar quién hizo cada acción
     public static int ObtenerId(this ClaimsPrincipal user)
     {
         var valor = user.FindFirstValue(ClaimTypes.NameIdentifier);

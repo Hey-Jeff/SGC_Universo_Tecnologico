@@ -1,0 +1,166 @@
+@model SGC.Abstracciones.DTOs.OrdenTrabajoDto
+@{
+    ViewData["Title"] = $"Orden OT-{Model.Id}";
+    var repuestos = ViewBag.Repuestos as IReadOnlyList<SGC.Abstracciones.DTOs.ArticuloDto> ?? Array.Empty<SGC.Abstracciones.DTOs.ArticuloDto>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Orden de Trabajo OT-@Model.Id</h2>
+    <div class="d-flex gap-2">
+        @if (Model.Estado != "Cerrada" && (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Gestor)))
+        {
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="cambiarEstadoModal()">Cambiar estado (Modal)</button>
+            <form asp-action="CerrarOrden" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('¿Cerrar orden OT-@Model.Id y descontar repuestos del inventario?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger btn-sm">Cerrar orden</button>
+            </form>
+        }
+        <a asp-action="Ordenes" class="btn btn-secondary btn-sm">Volver</a>
+    </div>
+</div>
+
+<div class="card card-body mb-4">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Cliente / Equipo</dt>
+        <dd class="col-sm-9">@Model.ClienteNombre — @Model.EquipoResumen</dd>
+        <dt class="col-sm-3">Responsable</dt>
+        <dd class="col-sm-9">@Model.ResponsableNombre</dd>
+        <dt class="col-sm-3">Estado actual</dt>
+        <dd class="col-sm-9"><span id="badgeEstadoOrden" class="badge bg-primary">@Model.Estado</span></dd>
+        <dt class="col-sm-3">Tiempo acumulado</dt>
+        <dd class="col-sm-9">@Model.TiempoInvertidoMinutos minutos</dd>
+        <dt class="col-sm-3">Diagnóstico</dt>
+        <dd class="col-sm-9">@Model.Diagnostico</dd>
+        <dt class="col-sm-3">Bitácora de avances</dt>
+        <dd class="col-sm-9"><pre class="mb-0 small bg-light p-2 border rounded">@(Model.AvancesObservaciones ?? "Sin avances registrados.")</pre></dd>
+    </dl>
+</div>
+
+@if (Model.Estado != "Cerrada" && (User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Gestor)))
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <form asp-action="AgregarAvance" method="post" class="card card-body h-100">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <h3 class="h6">Registrar avance y tiempo (CA-08.2)</h3>
+                <div class="mb-2">
+                    <label class="form-label">Observación / trabajo realizado</label>
+                    <input type="text" name="avance" class="form-control" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Minutos invertidos</label>
+                    <input type="number" name="minutosAdicionales" min="0" value="30" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Guardar avance</button>
+            </form>
+        </div>
+
+        <div class="col-md-6">
+            <form asp-action="AgregarRepuesto" method="post" class="card card-body h-100">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <h3 class="h6">Agregar repuesto / insumo (CA-04.3)</h3>
+                <div class="mb-2">
+                    <label class="form-label">Artículo / repuesto</label>
+                    <select name="articuloId" class="form-select" required>
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var r in repuestos)
+                        {
+                            <option value="@r.Id">@r.Codigo - @r.Descripcion (Stock: @r.StockActual)</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" name="cantidad" min="1" value="1" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-outline-primary btn-sm">Agregar repuesto</button>
+            </form>
+        </div>
+    </div>
+}
+
+<h3 class="h5">Repuestos asociados a la orden</h3>
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Descripción</th>
+            <th class="text-end">Cantidad</th>
+            <th>Estado inventario</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Repuestos.Count == 0)
+        {
+            <tr><td colspan="4" class="text-center text-muted">No se han registrado repuestos en esta orden.</td></tr>
+        }
+        else
+        {
+            foreach (var r in Model.Repuestos)
+            {
+                <tr>
+                    <td>@r.CodigoArticulo</td>
+                    <td>@r.DescripcionArticulo</td>
+                    <td class="text-end">@r.Cantidad</td>
+                    <td>
+                        @if (r.DescontadoInventario)
+                        {
+                            <span class="badge bg-success">Descontado al cierre</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pendiente de cierre</span>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+<script>
+    async function cambiarEstadoModal() {
+        const { value: nuevoEstado } = await Swal.fire({
+            title: 'Cambiar estado de OT-@Model.Id',
+            input: 'select',
+            inputOptions: {
+                'Pendiente': 'Pendiente',
+                'EnProceso': 'En Proceso',
+                'EsperandoRepuesto': 'Esperando Repuesto'
+            },
+            inputValue: document.getElementById('badgeEstadoOrden').innerText.trim(),
+            showCancelButton: true,
+            confirmButtonText: 'Actualizar',
+            cancelButtonText: 'Cancelar'
+        });
+
+        if (!nuevoEstado) return;
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        const body = new URLSearchParams({ id: '@Model.Id', nuevoEstado });
+
+        const resp = await fetch('@Url.Action("CambiarEstadoAjax", "ServicioTecnico")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': token
+            },
+            body
+        });
+
+        const data = await resp.json();
+        if (data.exito) {
+            document.getElementById('badgeEstadoOrden').innerText = data.estado;
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: data.mensaje, showConfirmButton: false, timer: 3000 });
+        } else {
+            Swal.fire({ icon: 'error', title: 'Error', text: data.mensaje });
+        }
+    }
+</script>
+}
